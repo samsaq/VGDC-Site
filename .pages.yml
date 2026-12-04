@@ -1,8 +1,8 @@
 # Pages CMS configuration (https://pagescms.org/docs/configuration/)
 # Paths are relative to the repository root.
-# All collections share the same fields, defined once on the About entry
-# (&entry_fields) and reused below with a YAML alias (*entry_fields). Each
-# field also has its own anchor so Games can reuse them and add a Jam field.
+# The common fields are defined once on the About entry, each with its own
+# anchor (&title_field etc.), and reused by the other collections with YAML
+# aliases (*title_field) alongside their own fields.
 
 media:
   input: public/images
@@ -14,7 +14,7 @@ content:
     type: file
     path: content/about/who-we-are.md
     format: yaml-frontmatter
-    fields: &entry_fields
+    fields:
       - &title_field
         name: title
         label: Title
@@ -87,18 +87,66 @@ content:
       - *published_at_field
       - *body_field
 
-  - name: teams
-    label: Teams
+  - name: pathways
+    label: Pathways
     type: collection
-    path: content/teams
+    path: content/pathways
     format: yaml-frontmatter
     filename: "{fields.slug}.md"
     exclude: [".gitkeep"]
     view:
       primary: title
-      fields: [title, status]
-      sort: title
-    fields: *entry_fields
+      fields: [title, order, status]
+    fields:
+      - *title_field
+      - *slug_field
+      - *status_field
+      - name: order
+        label: Order
+        type: number
+        description: Position in the pathway tabs, lowest first. Pathways without one go last, alphabetically.
+      - name: description
+        label: Tagline
+        type: text
+        description: One line shown under the pathway's name, e.g. "Bring worlds to life with pixels and polygons."
+      - *cover_image_field
+      - name: officers
+        label: Pathway leads
+        type: reference
+        description: The officers who lead this pathway. Add their profile under Officers first.
+        options:
+          collection: officers
+          multiple: true
+          label: "{fields.title}"
+          search: title,role
+      - name: tools
+        label: Tools & skills
+        type: string
+        list: true
+        description: Software and skills members will use, e.g. "Blender", "Aseprite".
+      - name: resources
+        label: Get started links
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.label}"
+        description: Tutorials, guides or communities for someone new to the pathway.
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: URL
+            type: string
+            required: true
+      - name: body
+        label: Intro
+        type: rich-text
+        description: What the pathway is about and what members will do.
+        options:
+          format: markdown
 
   - name: officers
     label: Officers
@@ -109,5 +157,46 @@ content:
     exclude: [".gitkeep"]
     view:
       primary: title
-      fields: [title, status]
-    fields: *entry_fields
+      fields: [title, role, status]
+    fields:
+      - name: title
+        label: Name
+        type: string
+        required: true
+      - *slug_field
+      - *status_field
+      - name: role
+        label: Role
+        type: string
+        description: e.g. "Art Lead" or "President".
+      - name: pronouns
+        label: Pronouns
+        type: string
+        description: Optional, e.g. "she/her".
+      - name: coverImage
+        label: Photo
+        type: image
+        description: A square-ish headshot works best; it's cropped to a circle.
+      - name: email
+        label: Contact email
+        type: string
+        description: Optional. Shown publicly.
+      - name: links
+        label: Links
+        type: object
+        list: true
+        description: Optional portfolio, itch.io, socials, etc.
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: URL
+            type: string
+            required: true
+      - name: body
+        label: Bio
+        type: rich-text
+        options:
+          format: markdown

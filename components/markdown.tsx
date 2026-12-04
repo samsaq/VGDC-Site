@@ -3,7 +3,7 @@ import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 
 // Shared markdown renderer for CMS content. Each page has an accent color;
-// the teams page also uses larger, responsive text sizes.
+// the pathways page also uses larger, responsive text sizes.
 
 const variants = {
   about: {
@@ -16,10 +16,16 @@ const variants = {
     link: "decoration-success-alternative hover:text-success-alternative",
     large: false,
   },
-  teams: {
+  pathways: {
     h1: "mb-3 text-2xl font-bold md:text-3xl lg:text-4xl",
     link: "decoration-warning-alternative hover:text-warning-alternative md:decoration-3 lg:decoration-4",
     large: true,
+  },
+  // Officer bios on the pathways page: pathways accent, normal size.
+  bio: {
+    h1: "my-3 text-xl font-bold",
+    link: "decoration-warning-alternative hover:text-warning-alternative",
+    large: false,
   },
 };
 

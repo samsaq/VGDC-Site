@@ -1,52 +1,19 @@
 import type { Metadata } from "next";
-import { Markdown } from "@/components/markdown";
-import { getCollection } from "@/lib/content";
-import { TeamsView, type Team } from "./teams-view";
+import { redirect } from "next/navigation";
+import { getPathways } from "@/lib/pathways";
 
-export const metadata: Metadata = { title: "Teams" };
+export const metadata: Metadata = { title: "Pathways" };
 
-const HEADING = /^#{1,3}\s.+$/gm;
-const LEAD_WORDS = 50;
+/** Opens the first pathway. */
+export default async function PathwaysPage() {
+  const [first] = await getPathways();
+  if (first) redirect(`/pathways/${first.slug}`);
 
-/**
- * Splits a team's markdown into the part shown beside the cover image and the
- * part shown below it: everything before the second heading, or the first
- * 50 words when there are no headings.
- */
-function splitBody(body: string): [lead: string, rest: string] {
-  const headings = [...body.matchAll(HEADING)];
-  if (headings.length > 0) {
-    const cut = headings[1]?.index ?? body.length;
-    return [body.slice(0, cut), body.slice(cut)];
-  }
-
-  const leadMatch = new RegExp(`^(\\s*\\S+){${LEAD_WORDS}}`).exec(body);
-  if (!leadMatch || leadMatch[0].length >= body.trimEnd().length) {
-    return [body, ""];
-  }
-  return [leadMatch[0] + "...", body.slice(leadMatch[0].length)];
-}
-
-export default async function TeamsPage() {
-  const entries = await getCollection("teams");
-
-  const teams: Team[] = entries
-    .toSorted((a, b) => a.title.localeCompare(b.title))
-    .map((entry) => {
-      if (!entry.coverImage) {
-        return {
-          title: entry.title,
-          lead: <Markdown variant="teams">{entry.body}</Markdown>,
-        };
-      }
-      const [lead, rest] = splitBody(entry.body);
-      return {
-        title: entry.title,
-        coverImage: entry.coverImage,
-        lead: <Markdown variant="teams">{lead}</Markdown>,
-        rest: rest.trim() ? <Markdown variant="teams">{rest}</Markdown> : null,
-      };
-    });
-
-  return <TeamsView teams={teams} />;
+  return (
+    <section className="relative z-10 flex h-full items-center justify-center p-4">
+      <p className="font-outfit text-muted-foreground">
+        Pathways are coming soon. Check back later!
+      </p>
+    </section>
+  );
 }

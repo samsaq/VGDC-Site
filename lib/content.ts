@@ -9,7 +9,7 @@ import { parse } from "yaml";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
-export type Collection = "about" | "games" | "teams" | "officers";
+export type Collection = "about" | "games" | "pathways" | "officers";
 
 export interface Entry {
   slug: string;
@@ -20,11 +20,20 @@ export interface Entry {
   /** Games only: the jam the game was made in. */
   jam?: string;
   body: string;
+  /** Repo path of the file, e.g. "content/officers/jane.md" — what Pages CMS
+   * reference fields store by default. */
+  path: string;
+  /** All frontmatter, for collection-specific fields (parsed in lib/pathways.ts etc). */
+  data: Record<string, unknown>;
 }
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 
-function parseEntry(file: string, raw: string): Entry | null {
+function parseEntry(
+  collection: Collection,
+  file: string,
+  raw: string,
+): Entry | null {
   const match = FRONTMATTER.exec(raw);
   const data = (match ? parse(match[1]) : {}) ?? {};
   if (data.status && data.status !== "published") return null;
@@ -37,6 +46,8 @@ function parseEntry(file: string, raw: string): Entry | null {
     publishedAt: data.publishedAt ? String(data.publishedAt) : undefined,
     jam: data.jam ? String(data.jam).trim() : undefined,
     body: match ? raw.slice(match[0].length) : raw,
+    path: `content/${collection}/${file}`,
+    data,
   };
 }
 
@@ -49,7 +60,7 @@ export async function getCollection(name: Collection): Promise<Entry[]> {
   const files = (await readdir(dir)).filter((f) => f.endsWith(".md"));
   const entries = await Promise.all(
     files.map(async (f) =>
-      parseEntry(f, await readFile(path.join(dir, f), "utf8")),
+      parseEntry(name, f, await readFile(path.join(dir, f), "utf8")),
     ),
   );
 
