@@ -59,7 +59,7 @@ async function PathwayContent({
   return (
     <>
       <PathwayTabs pathways={pathways} current={slug} />
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-gray-100">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <AnimatedContent uniqueKey={slug}>
           <PathwayArticle pathway={pathway} />
         </AnimatedContent>
@@ -77,8 +77,7 @@ function PathwayTabs({
 }) {
   return (
     <SubNav
-      label="Pathways"
-      bar="bg-warning-alternative"
+      section="/pathways"
       current={current && `/pathways/${current}`}
       items={pathways.map((p) => ({
         href: `/pathways/${p.slug}`,

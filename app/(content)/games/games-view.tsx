@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronDownIcon } from "lucide-react";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { cn } from "@/lib/utils";
 import { AnimatedContent } from "@/components/animated-content";
 import { DotButton, useDotButton } from "@/components/carousel-dot-button";
+import { ScrollRow } from "@/components/scroll-row";
+import { SubNav } from "@/components/sub-nav";
 
 export interface Game {
   title: string;
@@ -17,18 +20,26 @@ export interface Game {
 }
 
 const RESUME_DELAY_MS = 5000;
+/** More jams than this in a year and the picker is a dropdown everywhere. */
+const INLINE_JAM_LIMIT = 4;
 
 /**
  * One year's games: carousel + description. Stacked on tall screens, side by
- * side on `wide:` ones (see the variant in globals.css). The jam chips pick
- * which jam's games the carousel holds; it never scrolls between jams.
+ * side on `wide:` ones (see the variant in globals.css). Also draws the
+ * header row: years link to other years, and the jam picker chooses which
+ * jam's games the carousel holds (it never scrolls between jams).
  */
 export function GamesView({
   games,
   yearLabel,
+  years,
+  currentYear,
 }: {
   games: Game[];
   yearLabel: string;
+  /** Links for the year row, and the current one's href. */
+  years: { href: string; label: string }[];
+  currentYear: string;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [autoplay] = useState(() =>
@@ -97,44 +108,20 @@ export function GamesView({
 
   return (
     <div className="flex h-full w-full flex-col">
-      {/* Third header row (under the year tabs): quieter text, thin bar. */}
-      <div className="shrink-0 overflow-x-auto border-b border-gray-100 bg-background/70 px-6 backdrop-blur-lg">
-        <ul className="group/jams flex w-max items-center pt-1 pb-2.5 text-sm sm:text-base">
-          {jams.map((jam, i) => {
-            const active = jam.name === activeJam;
-            return (
-              <li key={jam.name} className="flex items-center">
-                {i > 0 && (
-                  <span aria-hidden className="px-2.5 text-muted-foreground">
-                    ·
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setActiveJam(jam.name)}
-                  aria-pressed={active}
-                  className={cn(
-                    "group relative text-nowrap transition-colors",
-                    active
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {jam.name}
-                  <span
-                    className={cn(
-                      "absolute -bottom-1 left-0 h-0.5 bg-success-alternative transition-all duration-300 ease-in-out group-hover:w-full",
-                      active
-                        ? "w-full group-has-[button[aria-pressed=false]:hover]/jams:w-0"
-                        : "w-0",
-                    )}
-                  />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      {/* Header row: years on the left, this year's jams on the right
+          (wrapping under the years on narrow screens). */}
+      <SubNav
+        section="/games"
+        items={years}
+        current={currentYear}
+        end={
+          <JamPicker
+            jams={jams.map((j) => j.name)}
+            active={activeJam}
+            onSelect={setActiveJam}
+          />
+        }
+      />
 
       <div className="flex min-h-0 flex-1 flex-col wide:flex-row fold-x:flex-row! fold-y:flex-col!">
         {/* Carousel column: fixed share of the height when stacked, fills the
@@ -214,5 +201,90 @@ export function GamesView({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Picks the jam the carousel shows. A short list of links on wider screens;
+ * a dropdown on phones, or everywhere once a year has more than
+ * INLINE_JAM_LIMIT jams, so any number of jams fits.
+ */
+function JamPicker({
+  jams,
+  active,
+  onSelect,
+}: {
+  jams: string[];
+  active?: string;
+  onSelect: (jam: string) => void;
+}) {
+  const inline = jams.length <= INLINE_JAM_LIMIT;
+
+  return (
+    <>
+      <label
+        className={cn(
+          "relative flex items-center gap-2 py-2 text-sm sm:text-base",
+          inline && "sm:hidden",
+        )}
+      >
+        <span className="text-muted-foreground">Jam</span>
+        <select
+          value={active}
+          onChange={(e) => onSelect(e.target.value)}
+          className="max-w-full cursor-pointer appearance-none truncate border-b-2 border-success-alternative bg-transparent py-0.5 pr-6 text-foreground outline-none focus-visible:bg-success-alternative/10"
+        >
+          {jams.map((jam) => (
+            <option key={jam} value={jam}>
+              {jam}
+            </option>
+          ))}
+        </select>
+        <ChevronDownIcon className="pointer-events-none absolute right-0 size-4 text-muted-foreground" />
+      </label>
+
+      {inline && (
+        <ScrollRow className="hidden sm:block">
+          <ul
+            aria-label="Jams"
+            className="group/jams flex w-max items-center py-2.5 text-sm sm:text-base"
+          >
+            {jams.map((jam, i) => {
+              const isActive = jam === active;
+              return (
+                <li key={jam} className="flex items-center">
+                  {i > 0 && (
+                    <span aria-hidden className="px-2.5 text-muted-foreground">
+                      ·
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onSelect(jam)}
+                    aria-pressed={isActive}
+                    className={cn(
+                      "group relative text-nowrap transition-colors",
+                      isActive
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {jam}
+                    <span
+                      className={cn(
+                        "absolute -bottom-1 left-0 h-0.5 bg-success-alternative transition-all duration-300 ease-in-out group-hover:w-full",
+                        isActive
+                          ? "w-full group-has-[button[aria-pressed=false]:hover]/jams:w-0"
+                          : "w-0",
+                      )}
+                    />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </ScrollRow>
+      )}
+    </>
   );
 }
