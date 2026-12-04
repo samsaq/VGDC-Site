@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   about: {
-    h1: "my-4 text-3xl font-bold text-red-600",
-    link: "decoration-red-600 hover:text-red-600",
+    h1: "my-4 text-3xl font-bold text-danger-alternative",
+    link: "decoration-danger-alternative hover:text-danger-alternative",
     large: false,
   },
   games: {
@@ -46,7 +46,7 @@ function components(variant: MarkdownVariant): Components {
         className={
           large
             ? "mb-2 text-xl font-bold md:text-2xl lg:text-3xl"
-            : "my-4 text-2xl font-bold text-gray-500"
+            : "my-4 text-2xl font-bold text-muted-foreground"
         }
         {...props}
       />
@@ -56,7 +56,7 @@ function components(variant: MarkdownVariant): Components {
         className={
           large
             ? "mb-2 text-lg font-semibold md:text-xl lg:text-2xl"
-            : "my-4 text-xl font-semibold text-gray-500"
+            : "my-4 text-xl font-semibold text-muted-foreground"
         }
         {...props}
       />
@@ -76,7 +76,7 @@ function components(variant: MarkdownVariant): Components {
     ),
     blockquote: ({ node, ...props }) => (
       <blockquote
-        className={`my-4 border-l-4 border-gray-300 pl-4 italic ${text}`}
+        className={`my-4 border-l-4 border-border pl-4 italic ${text}`}
         {...props}
       />
     ),
@@ -84,7 +84,7 @@ function components(variant: MarkdownVariant): Components {
     code: ({ node, className, ...props }) => (
       <code
         className={cn(
-          "rounded bg-gray-100 px-1 py-0.5 font-mono",
+          "rounded bg-muted px-1 py-0.5 font-mono",
           code,
           className,
         )}
@@ -93,7 +93,7 @@ function components(variant: MarkdownVariant): Components {
     ),
     pre: ({ node, ...props }) => (
       <pre
-        className={`my-4 overflow-x-auto rounded bg-gray-100 p-3 font-mono ${code}`}
+        className={`my-4 overflow-x-auto rounded bg-muted p-3 font-mono ${code}`}
         {...props}
       />
     ),
@@ -105,12 +105,12 @@ function components(variant: MarkdownVariant): Components {
         />
       </div>
     ),
-    thead: ({ node, ...props }) => <thead className="bg-gray-100" {...props} />,
+    thead: ({ node, ...props }) => <thead className="bg-muted" {...props} />,
     th: ({ node, ...props }) => (
       <th className={`text-left font-semibold ${cell}`} {...props} />
     ),
     td: ({ node, ...props }) => (
-      <td className={`border-t border-gray-200 ${cell}`} {...props} />
+      <td className={`border-t border-border ${cell}`} {...props} />
     ),
     img: ({ node, alt, ...props }) => (
       // Content images have unknown dimensions, so next/image doesn't fit here.

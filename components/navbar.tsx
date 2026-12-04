@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ActiveNavMenus } from "@/components/active-nav-menus";
 import { NavMenus } from "@/components/nav-menus";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { VGDCBanner } from "@/components/vgdc-banner";
 
 export function Navbar() {
@@ -12,12 +13,15 @@ export function Navbar() {
           <VGDCBanner size="nav" />
         </Link>
 
-        {/* Reading the current section suspends on routes whose params are
-            only known at request time (e.g. /games/[year]'s shell), so the
-            shell shows the same menus with nothing marked. */}
-        <Suspense fallback={<NavMenus />}>
-          <ActiveNavMenus />
-        </Suspense>
+        <div className="flex items-center gap-4">
+          {/* Reading the current section suspends on routes whose params are
+              only known at request time (e.g. /games/[year]'s shell), so the
+              shell shows the same menus with nothing marked. */}
+          <Suspense fallback={<NavMenus />}>
+            <ActiveNavMenus />
+          </Suspense>
+          <ThemeToggle className="text-foreground" />
+        </div>
       </nav>
     </header>
   );

@@ -32,7 +32,7 @@ export function SubNav({
   const nav = siteConfig.navItems.find((item) => item.href === section);
 
   return (
-    <div className="shrink-0 border-y border-gray-100 bg-background/70 backdrop-blur-lg">
+    <div className="shrink-0 border-y border-border bg-background/70 backdrop-blur-lg">
       <div
         className={cn(
           "mx-auto flex flex-wrap items-center gap-x-8 px-6",

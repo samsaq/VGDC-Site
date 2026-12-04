@@ -2,8 +2,9 @@ export const siteConfig = {
   name: "VGDC ASU",
   description:
     "We are a community of gamers and developers at ASU, also known as Heatwave Studio. We release games yearly and learn new things.",
-  // Each section has an accent color from the VGDC logo, used for hover
-  // underlines and highlights. Full class names so Tailwind can detect them.
+  // Each section's accent is the color of its letter in the VGDC logo, in
+  // order (V About, G Events, D Pathways, C Games), in light and dark mode.
+  // Used for underlines, headings and highlights. Full class names so Tailwind can detect them.
   navItems: [
     {
       label: "About",
@@ -23,7 +24,7 @@ export const siteConfig = {
       label: "Pathways",
       href: "/pathways",
       text: "text-warning-alternative",
-      hoverText: "hover:text-[#5ba8a0]",
+      hoverText: "hover:text-[#5ba8a0] dark:hover:text-warning-alternative",
       bg: "bg-warning-alternative",
     },
     {

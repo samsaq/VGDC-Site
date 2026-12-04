@@ -21,7 +21,7 @@ export default async function AboutPage() {
             className="w-full max-w-5xl px-4"
           >
             <div className="flex items-center justify-center pt-14 pb-10">
-              <h1 className="font-outfit text-4xl font-bold text-red-600">
+              <h1 className="font-outfit text-4xl font-bold text-danger-alternative">
                 {about.title || "Who We Are"}
               </h1>
             </div>

@@ -17,6 +17,23 @@
   }
 }
 
+/* `dark:` = dark mode is showing: the OS prefers dark and the visitor hasn't
+   picked light, or they picked dark (data-theme on <html>). Mirrors the
+   color-scheme rules below. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme="light"]),
+      :root:not([data-theme="light"]) *
+    ) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+}
+
 /* Layout variants for putting content beside media (e.g. the games carousel
    and its description). Based on shape, not just width, so foldables work:
 
@@ -57,39 +74,62 @@
 /* VGDC Logo Themed Colors
    Jasper Red = #DB504A, Hunyadi Yellow = #FEB95F, Rich Black = #011627,
    Marian Blue = #2B4593, Light Sea Green = #2EC4B6, Cerulean Blue = #337CA0
-   "-alternative" shades are sampled from the logo SVGs.
-   The site is light-only; background/foreground match what the old NextUI
-   theme actually rendered (white / #11181C). */
+   "-alternative" shades are sampled from the logo SVGs; they're the section
+   accents (About = danger, Events = primary, Pathways = warning, Games =
+   success).
+
+   Light and dark mode: every token is written once as light-dark(light, dark).
+   Which side applies follows `color-scheme`: the visitor's OS/browser setting
+   by default, or their choice from the toggle, which sets data-theme on
+   <html> (components/theme-toggle.tsx; applied before first paint by
+   components/theme-script.tsx). Dark mode is its own palette on a cool near-black
+   (Material-style), not darker copies of the light colors: About = #bb86fc
+   purple, Events = #743df5 deep violet, Pathways = #03dac6 teal, Games = #cf6679
+   pink (the token names follow the light palette). These match the dark logo
+   (public/Vector_*_dark.svg). Design rule: each section uses the color of
+   its letter in the logo, in order (V About, G Events, D Pathways, C Games),
+   in the navbar and on its page, in both modes.
+   Use these tokens rather than raw palette colors (gray-100, red-600…) so
+   both modes work. */
 :root {
-  --background: #ffffff;
-  --foreground: #11181c;
+  color-scheme: light dark;
+
+  --background: light-dark(#ffffff, #121318);
+  --foreground: light-dark(#11181c, #e8e8ec);
   --primary: #feb95f;
   --primary-foreground: #011627;
-  --primary-alternative: #ea9232;
+  --primary-alternative: light-dark(#ea9232, #743df5);
   --secondary: #2b4593;
   --secondary-foreground: #ffffff;
-  --secondary-alternative: #747474;
+  --secondary-alternative: light-dark(#747474, #26272e);
   --success: #2ec4b6;
-  --success-alternative: #90c3a4;
+  --success-alternative: light-dark(#90c3a4, #cf6679);
   --warning: #337ca0;
-  --warning-alternative: #3f746e;
+  --warning-alternative: light-dark(#3f746e, #03dac6);
   --danger: #db504a;
-  --danger-alternative: #e1432a;
+  --danger-alternative: light-dark(#e1432a, #bb86fc);
 
   /* shadcn/ui tokens */
   --card: var(--background);
   --card-foreground: var(--foreground);
-  --popover: var(--background);
+  --popover: light-dark(#ffffff, #17181f);
   --popover-foreground: var(--foreground);
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
+  --muted: light-dark(#f4f4f5, #1c1d24);
+  --muted-foreground: light-dark(#71717a, #9a9aa6);
+  --accent: light-dark(#f4f4f5, #1c1d24);
   --accent-foreground: var(--foreground);
   --destructive: var(--danger);
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #a1a1aa;
+  --border: light-dark(#e4e4e7, #2a2b33);
+  --input: light-dark(#e4e4e7, #2a2b33);
+  --ring: light-dark(#a1a1aa, #4a4c57);
   --radius: 0.625rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {

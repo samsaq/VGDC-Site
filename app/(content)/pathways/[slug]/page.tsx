@@ -210,7 +210,7 @@ function OfficerCard({ officer }: { officer: Officer }) {
             className="object-cover"
           />
         ) : (
-          <span className="flex h-full items-center justify-center text-4xl font-bold text-white">
+          <span className="flex h-full items-center justify-center text-4xl font-bold text-background">
             {officer.name.charAt(0)}
           </span>
         )}
