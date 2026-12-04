@@ -68,8 +68,12 @@ content:
     view:
       primary: title
       fields: [title, jam, status, publishedAt]
-      sort: publishedAt
-      order: desc
+      # Pages CMS 3: `sort` lists the fields editors may sort by; the initial
+      # sort and order go under `default` (a top-level `order` is rejected).
+      sort: [publishedAt, title, jam]
+      default:
+        sort: publishedAt
+        order: desc
     fields:
       - *title_field
       - *slug_field
